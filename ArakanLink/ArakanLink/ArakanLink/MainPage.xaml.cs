@@ -1,4 +1,5 @@
 ﻿using ArakanLink.ViewModels;
+using Plugin.Maui.OCR;
 
 namespace ArakanLink
 {
@@ -12,16 +13,16 @@ namespace ArakanLink
             BindingContext = new MainPageVM();
         }
 
-        private void OnCounterClicked(object? sender, EventArgs e)
+        protected async override void OnAppearing()
+        {
+            base.OnAppearing();
+
+            await OcrPlugin.Default.InitAsync();
+        }
+
+        private async void OnCounterClicked(object? sender, EventArgs e)
         {
             count++;
-
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
-
-            SemanticScreenReader.Announce(CounterBtn.Text);
-        }
+        }        
     }
 }

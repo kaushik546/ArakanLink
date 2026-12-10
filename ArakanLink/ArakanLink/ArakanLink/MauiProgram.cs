@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Plugin.Maui.OCR;
 
 namespace ArakanLink
 {
@@ -13,7 +14,8 @@ namespace ArakanLink
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
+                })
+                .UseOcr();
 
 #if DEBUG
     		builder.Logging.AddDebug();
