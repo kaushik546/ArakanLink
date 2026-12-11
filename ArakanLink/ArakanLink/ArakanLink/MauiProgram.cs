@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using ArakanLink.Infrastructure.Ocr;
+using ArakanLink.Infrastructure.Services;
+using ArakanLink.UI;
+using ArakanLink.ViewModels;
+using Microsoft.Extensions.Logging;
 using Plugin.Maui.OCR;
 
 namespace ArakanLink
@@ -20,6 +24,16 @@ namespace ArakanLink
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+
+            builder.Services.AddSingleton<DocumentRegexParser>();
+            builder.Services.AddSingleton<SmartCardOcrMapper>();
+            builder.Services.AddSingleton<MauiOcrService>();
+            builder.Services.AddSingleton<ImagePickerService>();
+
+            builder.Services.AddTransient<ScannerViewModel>();
+            builder.Services.AddTransient<ScannerCapturePage>();
+            builder.Services.AddTransient<OcrReviewViewModel>();
+            builder.Services.AddTransient<OcrReviewPage>();
 
             return builder.Build();
         }

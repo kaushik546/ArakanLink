@@ -75,7 +75,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Core\Models\" />
+	  <MauiXaml Update="UI\OcrReviewPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="UI\ScannerCapturePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	</ItemGroup>
 
 </Project>

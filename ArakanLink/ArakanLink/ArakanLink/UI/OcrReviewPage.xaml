@@ -1,0 +1,123 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ArakanLink.ViewModels"
+             x:Class="ArakanLink.UI.OcrReviewPage"
+             x:DataType="vm:OcrReviewViewModel"
+             Title="{Binding Title}"
+             BackgroundColor="#F4F6F8">
+
+    <Grid RowDefinitions="*, Auto" Padding="16" RowSpacing="12">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="12">
+
+                <!-- 1. SOURCE DOCUMENT PREVIEW -->
+                <Border BackgroundColor="#FFFFFF"
+                        Stroke="#CBD5E1"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="12">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Scanned Document Preview"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="#0F172A" />
+                        <Image Source="{Binding SourceImagePreview}"
+                               HeightRequest="180"
+                               Aspect="AspectFit" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 2. LOW-CONFIDENCE WARNING BANNER -->
+                <Border IsVisible="{Binding HasLowConfidenceWarnings}"
+                        BackgroundColor="#FEF3C7"
+                        Stroke="#D97706"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="10">
+                    <Label Text="Some fields had missing or low-confidence OCR values. Please verify before saving."
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="#B45309" />
+                </Border>
+
+                <!-- 3. EDITABLE OCR FIELDS -->
+                <Border BackgroundColor="#FFFFFF"
+                        Stroke="#CBD5E1"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Full Name" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.FullName}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="FCN No" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.FCNNo}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="Individual proGres No" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.IndividualProGresNo}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="Family proGres No" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.FamilyProGresNo}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="17-Digit MoHA No" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.MoHANo}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="Date of Birth (YYYY-MM-DD)" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.DateOfBirthText}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="Sex" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.Sex}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="Father's Name" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.FathersName}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+
+                        <Label Text="Mother's Name" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                        <Entry Text="{Binding DraftPayload.MothersName}"
+                               BackgroundColor="#FFFFFF"
+                               TextColor="#0F172A" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- 4. BOTTOM ACTION BAR -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, 1.4*" ColumnSpacing="10">
+            <Button Grid.Column="0"
+                    Text="Discard"
+                    Command="{Binding DiscardCommand}"
+                    HeightRequest="52"
+                    CornerRadius="10"
+                    BackgroundColor="#EBF0F5"
+                    TextColor="#0F172A"
+                    FontAttributes="Bold" />
+
+            <Button Grid.Column="1"
+                    Text="Verify &amp; Save"
+                    Command="{Binding SaveCommand}"
+                    HeightRequest="52"
+                    CornerRadius="10"
+                    BackgroundColor="#005A9C"
+                    TextColor="#FFFFFF"
+                    FontAttributes="Bold" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

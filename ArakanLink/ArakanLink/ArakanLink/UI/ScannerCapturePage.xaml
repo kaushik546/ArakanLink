@@ -1,0 +1,129 @@
+<ContentPage x:Class="ArakanLink.UI.ScannerCapturePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ArakanLink.ViewModels"
+             x:DataType="vm:ScannerViewModel"
+             Title="Scan Document"
+             BackgroundColor="#F4F6F8">
+    <Grid RowDefinitions="Auto, *, Auto" Padding="16" RowSpacing="12">
+
+        <!-- 1. DOCUMENT TYPE TOGGLE -->
+        <Border Grid.Row="0"
+                BackgroundColor="#FFFFFF"
+                Stroke="#CBD5E1"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 10"
+                Padding="6">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
+                <Button Grid.Column="0"
+                        Text="Individual Smart Card"
+                        Command="{Binding SelectIndividualCardCommand}"
+                        HeightRequest="48"
+                        CornerRadius="8"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        BackgroundColor="#005A9C"
+                        TextColor="#FFFFFF" />
+
+                <Button Grid.Column="1"
+                        Text="Family Attestation"
+                        Command="{Binding SelectFamilySheetCommand}"
+                        HeightRequest="48"
+                        CornerRadius="8"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        BackgroundColor="#0F766E"
+                        TextColor="#FFFFFF" />
+            </Grid>
+        </Border>
+
+        <!-- 2. VIEWFINDER / PREVIEW & STATUS -->
+        <Border Grid.Row="1"
+                BackgroundColor="#FFFFFF"
+                Stroke="#CBD5E1"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 12"
+                Padding="14">
+            <Grid RowDefinitions="*, Auto, Auto" RowSpacing="10">
+
+                <Grid Grid.Row="0">
+                    <Image Source="{Binding PreviewImageSource}"
+                           Aspect="AspectFit" />
+
+                    <Border IsVisible="{Binding IsBusy}"
+                            BackgroundColor="#E6FFFFFF"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="20"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                               Color="#005A9C"
+                                               HeightRequest="40"
+                                               WidthRequest="40" />
+                            <Label Text="{Binding StatusMessage}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Grid.Row="1"
+                       Text="{Binding StatusMessage}"
+                       FontSize="13"
+                       TextColor="#334155"
+                       HorizontalTextAlignment="Center" />
+
+                <Border Grid.Row="2"
+                        IsVisible="{Binding HasError}"
+                        BackgroundColor="#FEE2E2"
+                        Stroke="#DC2626"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="10">
+                    <Label Text="{Binding ErrorMessage}"
+                           FontSize="13"
+                           TextColor="#991B1B" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 3. THUMB-ZONE ACTION BAR -->
+        <VerticalStackLayout Grid.Row="2" Spacing="10">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                <Button Grid.Column="0"
+                        Text="Capture Photo"
+                        Command="{Binding CapturePhotoCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        HeightRequest="52"
+                        CornerRadius="10"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        BackgroundColor="#005A9C"
+                        TextColor="#FFFFFF" />
+
+                <Button Grid.Column="1"
+                        Text="Upload Image"
+                        Command="{Binding PickFromGalleryCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        HeightRequest="52"
+                        CornerRadius="10"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        BackgroundColor="#EBF0F5"
+                        TextColor="#0F172A" />
+            </Grid>
+
+            <Button Text="Enter Manually (Skip OCR)"
+                    Command="{Binding EnterManuallyCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    HeightRequest="48"
+                    CornerRadius="10"
+                    FontSize="13"
+                    BackgroundColor="Transparent"
+                    TextColor="#005A9C" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
