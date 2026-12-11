@@ -13,7 +13,11 @@ public class DocumentRegexParser
         "dd-MMM-yyyy",
         "dd MMM yyyy",
         "d-MMM-yyyy",
-        "d MMM yyyy"
+        "d MMM yyyy",
+        "yyyy-MM-dd",
+        "dd-MM-yyyy",
+        "dd/MM/yyyy",
+        "MM/dd/yyyy"
     ];
 
     private static readonly HashSet<string> ValidRelationshipCodes = new(StringComparer.OrdinalIgnoreCase)
@@ -21,11 +25,11 @@ public class DocumentRegexParser
         "FP", "WIF", "HUS", "SON", "DAU", "GCM", "GCF", "NEP", "NIE", "BRO", "SIS", "MOT", "FAT", "OTH"
     };
 
-    private static readonly HashSet<string> NoiseTokens = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> LabelOrNoiseWords = new(StringComparer.OrdinalIgnoreCase)
     {
         "NAME", "FATHER", "FATHERS", "FATHER'S", "MOTHER", "MOTHERS", "MOTHER'S",
-        "SEX", "MALE", "FEMALE", "DATE", "BIRTH", "ISSUED", "ORIGIN", "COUNTRY",
-        "MYANMAR", "UNHCR", "FCN", "PROGRES", "MOHA", "NO", "STRI"
+        "SEX", "MALE", "FEMALE", "DATE", "OF", "BIRTH", "ISSUED", "ORIGIN", "COUNTRY",
+        "MYANMAR", "UNHCR", "FCN", "PROGRES", "MOHA", "NO", "STRI", "THE", "AGENCY"
     };
 
     public OcrDraftPayload Parse(DocumentType documentType, string allText, IReadOnlyList<string> lines)
@@ -37,25 +41,31 @@ public class DocumentRegexParser
 
     public OcrDraftPayload ParseIndividualSmartCard(string allText, IReadOnlyList<string> lines)
     {
+        string normalizedText = NormalizeOcrText(allText);
+        var normalizedLines = lines
+            .Select(NormalizeOcrText)
+            .Where(l => !string.IsNullOrWhiteSpace(l))
+            .ToList();
+
         var draft = new OcrDraftPayload
         {
             DocumentType = DocumentType.IndividualSmartCard,
             RawText = allText,
-            FamilyProGresNo = ExtractFamilyProGresNo(allText),
-            IndividualProGresNo = ExtractIndividualProGresNo(allText),
-            FCNNo = ExtractFcnNo(allText),
-            MoHANo = ExtractMohaNo(allText),
-            Sex = ExtractSex(allText),
-            OriginCountry = ExtractOriginCountry(allText)
+            FamilyProGresNo = ExtractFamilyProGresNo(normalizedText),
+            IndividualProGresNo = ExtractIndividualProGresNo(normalizedText),
+            FCNNo = ExtractFcnNo(normalizedText),
+            MoHANo = ExtractMohaNo(normalizedText),
+            Sex = ExtractSex(normalizedText),
+            OriginCountry = ExtractOriginCountry(normalizedText)
         };
 
-        var dates = ExtractNormalizedDates(allText);
+        var dates = ExtractNormalizedDates(normalizedText);
         if (dates.Count >= 1)
             draft.DateOfBirthText = dates[0];
         if (dates.Count >= 2)
             draft.IssuedDateText = dates[1];
 
-        ExtractSmartCardNames(lines, draft);
+        ExtractSmartCardNames(normalizedLines, draft);
         ApplySmartCardValidationFlags(draft);
 
         return draft;
@@ -63,18 +73,24 @@ public class DocumentRegexParser
 
     public OcrDraftPayload ParseFamilyAttestationSheet(string allText, IReadOnlyList<string> lines)
     {
+        string normalizedText = NormalizeOcrText(allText);
+        var normalizedLines = lines
+            .Select(NormalizeOcrText)
+            .Where(l => !string.IsNullOrWhiteSpace(l))
+            .ToList();
+
         var draft = new OcrDraftPayload
         {
             DocumentType = DocumentType.FamilyAttestationSheet,
             RawText = allText,
-            FCNNo = ExtractFcnNo(allText),
-            CaseNo = ExtractFamilyProGresNo(allText),
-            PaperSerialNo = ExtractPaperSerialNo(allText),
-            CampAddress = ExtractCampAddress(allText, lines),
-            FamilySize = ExtractFamilySize(allText)
+            FCNNo = ExtractFcnNo(normalizedText),
+            CaseNo = ExtractFamilyProGresNo(normalizedText),
+            PaperSerialNo = ExtractPaperSerialNo(normalizedText),
+            CampAddress = ExtractCampAddress(normalizedText, normalizedLines),
+            FamilySize = ExtractFamilySize(normalizedText)
         };
 
-        foreach (var line in lines)
+        foreach (var line in normalizedLines)
         {
             var member = TryParseFamilyMemberRow(line, draft.FCNNo, draft.CaseNo);
             if (member is not null)
@@ -84,7 +100,7 @@ public class DocumentRegexParser
         if (string.IsNullOrWhiteSpace(draft.FCNNo))
             draft.LowConfidenceFields.Add(nameof(draft.FCNNo));
 
-        if (string.IsNullOrWhiteSpace(draft.CaseNo))
+        if (string.IsNullOrWhiteSpace(draft.CaseNo) || !HasKnownProGresPrefix(draft.CaseNo))
             draft.LowConfidenceFields.Add(nameof(draft.CaseNo));
 
         if (string.IsNullOrWhiteSpace(draft.CampAddress))
@@ -99,13 +115,26 @@ public class DocumentRegexParser
     public string? ExtractFamilyProGresNo(string text)
     {
         var match = Regex.Match(text, AppConstants.FamilyProGresRegex, RegexOptions.IgnoreCase);
-        return match.Success ? match.Value.ToUpperInvariant() : null;
+        return match.Success ? CleanIdToken(match.Value) : null;
     }
 
     public string? ExtractIndividualProGresNo(string text)
     {
         var match = Regex.Match(text, AppConstants.IndividualProGresRegex, RegexOptions.IgnoreCase);
-        return match.Success ? match.Value.ToUpperInvariant() : null;
+        return match.Success ? CleanIdToken(match.Value) : null;
+    }
+
+    public bool HasKnownProGresPrefix(string? proGresId)
+    {
+        if (string.IsNullOrWhiteSpace(proGresId))
+            return false;
+
+        int dashIndex = proGresId.IndexOf('-');
+        if (dashIndex != 3)
+            return false;
+
+        string prefix = proGresId[..3];
+        return AppConstants.KnownProGresPrefixes.Contains(prefix);
     }
 
     public string? ExtractFcnNo(string text)
@@ -114,13 +143,21 @@ public class DocumentRegexParser
         if (labeled.Success)
             return labeled.Groups[1].Value;
 
-        var standalone = Regex.Match(text, AppConstants.FcnStandaloneRegex);
-        return standalone.Success ? standalone.Value : null;
+        foreach (Match match in Regex.Matches(text, AppConstants.FcnStandaloneRegex))
+        {
+            string val = match.Value;
+            if (int.TryParse(val, out int num) && num is >= 1900 and <= 2099)
+                continue;
+            return val;
+        }
+
+        return null;
     }
 
     public string? ExtractMohaNo(string text)
     {
-        var match = Regex.Match(text, AppConstants.MohaIdRegex);
+        var compactDigits = Regex.Replace(text, @"(?<=\d)\s+(?=\d)", string.Empty);
+        var match = Regex.Match(compactDigits, AppConstants.MohaIdRegex);
         return match.Success ? match.Value : null;
     }
 
@@ -135,6 +172,12 @@ public class DocumentRegexParser
         var match = Regex.Match(text, @"\b(Male|Female)\b", RegexOptions.IgnoreCase);
         if (match.Success)
             return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(match.Value.ToLowerInvariant());
+
+        if (Regex.IsMatch(text, @"\bSex\b[^\r\n]*\bM\b", RegexOptions.IgnoreCase))
+            return "Male";
+
+        if (Regex.IsMatch(text, @"\bSex\b[^\r\n]*\bF\b", RegexOptions.IgnoreCase))
+            return "Female";
 
         return null;
     }
@@ -153,8 +196,9 @@ public class DocumentRegexParser
 
         foreach (Match match in matches)
         {
+            string raw = Regex.Replace(match.Value.Trim(), @"\s+", " ");
             if (DateOnly.TryParseExact(
-                match.Value.Trim(),
+                raw,
                 SupportedDateFormats,
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
@@ -162,13 +206,30 @@ public class DocumentRegexParser
             {
                 results.Add(parsedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             }
+            else if (DateOnly.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var fallbackDate))
+            {
+                results.Add(fallbackDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            }
             else
             {
-                results.Add(match.Value.Trim());
+                results.Add(raw);
             }
         }
 
         return results;
+    }
+
+    private static string NormalizeOcrText(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+
+        return Regex.Replace(input, @"[ \t]+", " ").Trim();
+    }
+
+    private static string CleanIdToken(string raw)
+    {
+        return Regex.Replace(raw.ToUpperInvariant(), @"\s+", string.Empty);
     }
 
     private static string? ExtractCampAddress(string allText, IReadOnlyList<string> lines)
@@ -209,8 +270,8 @@ public class DocumentRegexParser
             .FirstOrDefault(code => ValidRelationshipCodes.Contains(code));
 
         string cleaned = line;
-        if (indProGres is not null) cleaned = cleaned.Replace(indProGres, " ");
-        if (moha is not null) cleaned = cleaned.Replace(moha, " ");
+        if (indProGres is not null) cleaned = cleaned.Replace(indProGres, " ", StringComparison.OrdinalIgnoreCase);
+        if (moha is not null) cleaned = cleaned.Replace(moha, " ", StringComparison.OrdinalIgnoreCase);
         cleaned = Regex.Replace(cleaned, AppConstants.DatePatternRegex, " ");
         cleaned = Regex.Replace(cleaned, @"^\s*\d{1,2}\s+", " ");
         cleaned = Regex.Replace(cleaned, @"\b(FP|WIF|HUS|SON|DAU|GCM|GCF|NEP|NIE|BRO|SIS|MOT|FAT|OTH|M|F|A|I|D)\b", " ");
@@ -242,7 +303,7 @@ public class DocumentRegexParser
         {
             var line = lines[i];
 
-            if (draft.FullName is null && line.StartsWith("Name", StringComparison.OrdinalIgnoreCase))
+            if (draft.FullName is null && Regex.IsMatch(line, @"^Name\b", RegexOptions.IgnoreCase))
             {
                 draft.FullName = ExtractValueForLabelLine(lines, i);
             }
@@ -259,16 +320,17 @@ public class DocumentRegexParser
 
     private static string? ExtractValueForLabelLine(IReadOnlyList<string> lines, int labelIndex)
     {
-        // Prefer the next line first because card layouts place values on the line below labels
-        // (e.g., "Mother's Name: ( STRIÄ" followed by "Fatema").
-        if (labelIndex + 1 < lines.Count)
+        for (int offset = 1; offset <= 2 && labelIndex + offset < lines.Count; offset++)
         {
-            var nextCleaned = CleanAsciiName(lines[labelIndex + 1]);
-            if (IsLikelyValidName(nextCleaned))
-                return nextCleaned;
+            var candidateLine = lines[labelIndex + offset];
+            if (Regex.IsMatch(candidateLine, @"^(Name|Date of|Sex|Origin|Issued|Father|Mother)\b", RegexOptions.IgnoreCase))
+                break;
+
+            var cleaned = CleanAsciiName(candidateLine);
+            if (IsLikelyValidName(cleaned))
+                return cleaned;
         }
 
-        // Fallback to inline value after ':' only if it isn't just label/parenthesis noise
         var inline = ExtractAfterColon(lines[labelIndex]);
         if (!string.IsNullOrWhiteSpace(inline))
         {
@@ -280,25 +342,37 @@ public class DocumentRegexParser
         return null;
     }
 
-    private static void ApplySmartCardValidationFlags(OcrDraftPayload draft)
+    private void ApplySmartCardValidationFlags(OcrDraftPayload draft)
     {
         if (string.IsNullOrWhiteSpace(draft.FCNNo))
             draft.LowConfidenceFields.Add(nameof(draft.FCNNo));
 
-        if (string.IsNullOrWhiteSpace(draft.FullName))
+        if (string.IsNullOrWhiteSpace(draft.FullName) || IsSingleShortToken(draft.FullName))
             draft.LowConfidenceFields.Add(nameof(draft.FullName));
 
         if (string.IsNullOrWhiteSpace(draft.MoHANo) || draft.MoHANo.Length != AppConstants.RequiredMohaLength)
             draft.LowConfidenceFields.Add(nameof(draft.MoHANo));
 
-        if (string.IsNullOrWhiteSpace(draft.IndividualProGresNo))
+        if (string.IsNullOrWhiteSpace(draft.IndividualProGresNo) || !HasKnownProGresPrefix(draft.IndividualProGresNo))
             draft.LowConfidenceFields.Add(nameof(draft.IndividualProGresNo));
 
-        if (string.IsNullOrWhiteSpace(draft.FamilyProGresNo))
+        if (string.IsNullOrWhiteSpace(draft.FamilyProGresNo) || !HasKnownProGresPrefix(draft.FamilyProGresNo))
             draft.LowConfidenceFields.Add(nameof(draft.FamilyProGresNo));
 
         if (string.IsNullOrWhiteSpace(draft.DateOfBirthText))
             draft.LowConfidenceFields.Add(nameof(draft.DateOfBirthText));
+
+        if (string.IsNullOrWhiteSpace(draft.FathersName) || IsSingleShortToken(draft.FathersName))
+            draft.LowConfidenceFields.Add(nameof(draft.FathersName));
+
+        if (string.IsNullOrWhiteSpace(draft.MothersName) || IsSingleShortToken(draft.MothersName))
+            draft.LowConfidenceFields.Add(nameof(draft.MothersName));
+    }
+
+    private static bool IsSingleShortToken(string value)
+    {
+        var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 1 && parts[0].Length <= 3;
     }
 
     private static string? ExtractAfterColon(string input)
@@ -309,7 +383,6 @@ public class DocumentRegexParser
 
     private static string CleanAsciiName(string raw)
     {
-        // If parentheses exist on a label line like "( STRIÄ", drop parenthetical OCR artifacts
         var withoutParentheticals = Regex.Replace(raw, @"\([^)]*\)", " ");
         var withoutBrackets = Regex.Replace(withoutParentheticals, @"[\[\]{}]", " ");
         var asciiOnly = Regex.Replace(withoutBrackets, @"[^\x20-\x7E]", " ");
@@ -324,22 +397,25 @@ public class DocumentRegexParser
         if (!Regex.IsMatch(candidate, @"^[A-Za-z][A-Za-z\s.'-]{1,60}$"))
             return false;
 
-        // Reject all-caps short OCR fragments or known label/noise words (e.g., "STRI")
         var words = candidate.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int validWordCount = 0;
+
         foreach (var word in words)
         {
             var trimmedWord = word.Trim('.', '\'', '-');
             if (trimmedWord.Length == 0)
                 continue;
 
-            if (NoiseTokens.Contains(trimmedWord))
+            if (LabelOrNoiseWords.Contains(trimmedWord))
                 return false;
 
             bool isAllUpper = trimmedWord.All(char.IsUpper);
             if (isAllUpper && trimmedWord.Length <= 5)
                 return false;
+
+            validWordCount++;
         }
 
-        return true;
+        return validWordCount > 0;
     }
 }
