@@ -1,8 +1,8 @@
-﻿using System.Globalization;
-using System.Text.RegularExpressions;
-using ArakanLink.Core.Constants;
+﻿using ArakanLink.Core.Constants;
 using ArakanLink.Core.Enums;
 using ArakanLink.Core.Models;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace ArakanLink.Infrastructure.Ocr;
 
@@ -61,9 +61,14 @@ public class DocumentRegexParser
 
         var dates = ExtractNormalizedDates(normalizedText);
         if (dates.Count >= 1)
+        {
             draft.DateOfBirthText = dates[0];
+        }
+
         if (dates.Count >= 2)
+        {
             draft.IssuedDateText = dates[1];
+        }
 
         ExtractSmartCardNames(normalizedLines, draft);
         ApplySmartCardValidationFlags(draft);
@@ -94,20 +99,30 @@ public class DocumentRegexParser
         {
             var member = TryParseFamilyMemberRow(line, draft.FCNNo, draft.CaseNo);
             if (member is not null)
+            {
                 draft.ParsedMembers.Add(member);
+            }
         }
 
         if (string.IsNullOrWhiteSpace(draft.FCNNo))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FCNNo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.CaseNo) || !HasKnownProGresPrefix(draft.CaseNo))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.CaseNo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.CampAddress))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.CampAddress));
+        }
 
         if (!draft.FamilySize.HasValue || draft.FamilySize.Value <= 0)
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FamilySize));
+        }
 
         return draft;
     }
@@ -127,11 +142,15 @@ public class DocumentRegexParser
     public bool HasKnownProGresPrefix(string? proGresId)
     {
         if (string.IsNullOrWhiteSpace(proGresId))
+        {
             return false;
+        }
 
         int dashIndex = proGresId.IndexOf('-');
         if (dashIndex != 3)
+        {
             return false;
+        }
 
         string prefix = proGresId[..3];
         return AppConstants.KnownProGresPrefixes.Contains(prefix);
@@ -141,13 +160,17 @@ public class DocumentRegexParser
     {
         var labeled = Regex.Match(text, AppConstants.FcnLabeledRegex, RegexOptions.IgnoreCase);
         if (labeled.Success)
+        {
             return labeled.Groups[1].Value;
+        }
 
         foreach (Match match in Regex.Matches(text, AppConstants.FcnStandaloneRegex))
         {
             string val = match.Value;
             if (int.TryParse(val, out int num) && num is >= 1900 and <= 2099)
+            {
                 continue;
+            }
             return val;
         }
 
@@ -171,22 +194,26 @@ public class DocumentRegexParser
     {
         var match = Regex.Match(text, @"\b(Male|Female)\b", RegexOptions.IgnoreCase);
         if (match.Success)
+        {
             return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(match.Value.ToLowerInvariant());
+        }
 
         if (Regex.IsMatch(text, @"\bSex\b[^\r\n]*\bM\b", RegexOptions.IgnoreCase))
+        {
             return "Male";
+        }
 
         if (Regex.IsMatch(text, @"\bSex\b[^\r\n]*\bF\b", RegexOptions.IgnoreCase))
+        {
             return "Female";
+        }
 
         return null;
     }
 
     public string? ExtractOriginCountry(string text)
     {
-        return Regex.IsMatch(text, @"\bMyanmar\b", RegexOptions.IgnoreCase)
-            ? AppConstants.DefaultOriginCountry
-            : null;
+        return Regex.IsMatch(text, @"\bMyanmar\b", RegexOptions.IgnoreCase) ? AppConstants.DefaultOriginCountry : null;
     }
 
     public List<string> ExtractNormalizedDates(string text)
@@ -197,12 +224,7 @@ public class DocumentRegexParser
         foreach (Match match in matches)
         {
             string raw = Regex.Replace(match.Value.Trim(), @"\s+", " ");
-            if (DateOnly.TryParseExact(
-                raw,
-                SupportedDateFormats,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var parsedDate))
+            if (DateOnly.TryParseExact(raw, SupportedDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
             {
                 results.Add(parsedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             }
@@ -222,7 +244,9 @@ public class DocumentRegexParser
     private static string NormalizeOcrText(string input)
     {
         if (string.IsNullOrWhiteSpace(input))
+        {
             return string.Empty;
+        }
 
         return Regex.Replace(input, @"[ \t]+", " ").Trim();
     }
@@ -239,7 +263,9 @@ public class DocumentRegexParser
         {
             var match = Regex.Match(campLine, @"(Camp\s*\d+[^,\r\n]*)", RegexOptions.IgnoreCase);
             if (match.Success)
+            {
                 return match.Groups[1].Value.Trim();
+            }
         }
 
         var fallback = Regex.Match(allText, @"(Camp\s*\d+\s*(?:\([^)]+\))?(?:-[A-Za-z0-9]+)?)", RegexOptions.IgnoreCase);
@@ -250,7 +276,9 @@ public class DocumentRegexParser
     {
         var match = Regex.Match(allText, @"(?:Family\s*Size|Size|Members)[:\s#-]*(\d{1,2})\b", RegexOptions.IgnoreCase);
         if (match.Success && int.TryParse(match.Groups[1].Value, out int size))
+        {
             return size;
+        }
 
         return null;
     }
@@ -261,7 +289,9 @@ public class DocumentRegexParser
         var moha = ExtractMohaNo(line);
 
         if (indProGres is null && moha is null)
+        {
             return null;
+        }
 
         var dates = ExtractNormalizedDates(line);
         var sexMatch = Regex.Match(line, @"\b([MF])\b");
@@ -270,8 +300,16 @@ public class DocumentRegexParser
             .FirstOrDefault(code => ValidRelationshipCodes.Contains(code));
 
         string cleaned = line;
-        if (indProGres is not null) cleaned = cleaned.Replace(indProGres, " ", StringComparison.OrdinalIgnoreCase);
-        if (moha is not null) cleaned = cleaned.Replace(moha, " ", StringComparison.OrdinalIgnoreCase);
+        if (indProGres is not null)
+        {
+            cleaned = cleaned.Replace(indProGres, " ", StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (moha is not null)
+        {
+            cleaned = cleaned.Replace(moha, " ", StringComparison.OrdinalIgnoreCase);
+        }
+
         cleaned = Regex.Replace(cleaned, AppConstants.DatePatternRegex, " ");
         cleaned = Regex.Replace(cleaned, @"^\s*\d{1,2}\s+", " ");
         cleaned = Regex.Replace(cleaned, @"\b(FP|WIF|HUS|SON|DAU|GCM|GCF|NEP|NIE|BRO|SIS|MOT|FAT|OTH|M|F|A|I|D)\b", " ");
@@ -324,11 +362,15 @@ public class DocumentRegexParser
         {
             var candidateLine = lines[labelIndex + offset];
             if (Regex.IsMatch(candidateLine, @"^(Name|Date of|Sex|Origin|Issued|Father|Mother)\b", RegexOptions.IgnoreCase))
+            {
                 break;
+            }
 
             var cleaned = CleanAsciiName(candidateLine);
             if (IsLikelyValidName(cleaned))
+            {
                 return cleaned;
+            }
         }
 
         var inline = ExtractAfterColon(lines[labelIndex]);
@@ -336,7 +378,9 @@ public class DocumentRegexParser
         {
             var cleanedInline = CleanAsciiName(inline);
             if (IsLikelyValidName(cleanedInline))
+            {
                 return cleanedInline;
+            }
         }
 
         return null;
@@ -345,28 +389,44 @@ public class DocumentRegexParser
     private void ApplySmartCardValidationFlags(OcrDraftPayload draft)
     {
         if (string.IsNullOrWhiteSpace(draft.FCNNo))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FCNNo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.FullName) || IsSingleShortToken(draft.FullName))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FullName));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.MoHANo) || draft.MoHANo.Length != AppConstants.RequiredMohaLength)
+        {
             draft.LowConfidenceFields.Add(nameof(draft.MoHANo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.IndividualProGresNo) || !HasKnownProGresPrefix(draft.IndividualProGresNo))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.IndividualProGresNo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.FamilyProGresNo) || !HasKnownProGresPrefix(draft.FamilyProGresNo))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FamilyProGresNo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.DateOfBirthText))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.DateOfBirthText));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.FathersName) || IsSingleShortToken(draft.FathersName))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FathersName));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.MothersName) || IsSingleShortToken(draft.MothersName))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.MothersName));
+        }
     }
 
     private static bool IsSingleShortToken(string value)
@@ -392,10 +452,14 @@ public class DocumentRegexParser
     private static bool IsLikelyValidName(string candidate)
     {
         if (string.IsNullOrWhiteSpace(candidate))
+        {
             return false;
+        }
 
         if (!Regex.IsMatch(candidate, @"^[A-Za-z][A-Za-z\s.'-]{1,60}$"))
+        {
             return false;
+        }
 
         var words = candidate.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         int validWordCount = 0;
@@ -404,14 +468,20 @@ public class DocumentRegexParser
         {
             var trimmedWord = word.Trim('.', '\'', '-');
             if (trimmedWord.Length == 0)
+            {
                 continue;
+            }
 
             if (LabelOrNoiseWords.Contains(trimmedWord))
+            {
                 return false;
+            }
 
             bool isAllUpper = trimmedWord.All(char.IsUpper);
             if (isAllUpper && trimmedWord.Length <= 5)
+            {
                 return false;
+            }
 
             validWordCount++;
         }

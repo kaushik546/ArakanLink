@@ -58,19 +58,29 @@ public class SmartCardOcrMapper
         };
 
         if (string.IsNullOrWhiteSpace(draft.FCNNo))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FCNNo));
+        }            
 
         if (string.IsNullOrWhiteSpace(draft.FullName))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.FullName));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.MoHANo) || draft.MoHANo.Length != 17)
+        {
             draft.LowConfidenceFields.Add(nameof(draft.MoHANo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.IndividualProGresNo))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.IndividualProGresNo));
+        }
 
         if (string.IsNullOrWhiteSpace(draft.MothersName))
+        {
             draft.LowConfidenceFields.Add(nameof(draft.MothersName));
+        }
 
         return draft;
     }

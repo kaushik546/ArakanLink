@@ -1,7 +1,4 @@
 ﻿using ArakanLink.Core.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows.Input;
 
 namespace ArakanLink.ViewModels
@@ -52,13 +49,14 @@ namespace ArakanLink.ViewModels
             OnPropertyChanged(nameof(HasLowConfidenceWarnings));
         }
 
-        public bool HasLowConfidenceWarnings =>
-            DraftPayload?.LowConfidenceFields is { Count: > 0 };
+        public bool HasLowConfidenceWarnings => DraftPayload?.LowConfidenceFields is { Count: > 0 };
 
         private async Task SaveAsync()
         {
             if (DraftPayload is null)
+            {
                 return;
+            }
 
             IsBusy = true;
             try
@@ -76,8 +74,7 @@ namespace ArakanLink.ViewModels
         private async Task DiscardAsync()
         {
             // Optionally clean up temp scan file if desired
-            if (!string.IsNullOrWhiteSpace(DraftPayload?.SourceImageTempPath) &&
-                File.Exists(DraftPayload.SourceImageTempPath))
+            if (!string.IsNullOrWhiteSpace(DraftPayload?.SourceImageTempPath) && File.Exists(DraftPayload.SourceImageTempPath))
             {
                 try { File.Delete(DraftPayload.SourceImageTempPath); } catch { /* ignore */ }
             }

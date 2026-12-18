@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
-using System.Windows.Input;
-using ArakanLink.Core.Enums;
+﻿using ArakanLink.Core.Enums;
 using ArakanLink.Core.Models;
 using ArakanLink.Infrastructure.Ocr;
 using ArakanLink.Infrastructure.Services;
-using Microsoft.Maui.Controls;
-using Microsoft.Maui.Storage;
+using System.Windows.Input;
 
 namespace ArakanLink.ViewModels
 {
@@ -23,10 +17,7 @@ namespace ArakanLink.ViewModels
         private string? _errorMessage;
         private ImageSource? _previewImageSource;
 
-        public ScannerViewModel(
-            ImagePickerService imagePickerService,
-            MauiOcrService ocrService,
-            SmartCardOcrMapper mapper)
+        public ScannerViewModel(ImagePickerService imagePickerService, MauiOcrService ocrService, SmartCardOcrMapper mapper)
         {
             _imagePickerService = imagePickerService;
             _ocrService = ocrService;
@@ -50,9 +41,7 @@ namespace ArakanLink.ViewModels
             PickFromGalleryCommand = new Command(async () => await PickAndProcessAsync());
             EnterManuallyCommand = new Command(async () => await NavigateToReviewAsync(new OcrDraftPayload
             {
-                DocumentType = IsIndividualSmartCard
-                    ? DocumentType.IndividualSmartCard
-                    : DocumentType.FamilyAttestationSheet
+                DocumentType = IsIndividualSmartCard ? DocumentType.IndividualSmartCard : DocumentType.FamilyAttestationSheet
             }));
         }
 
