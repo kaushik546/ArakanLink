@@ -34,9 +34,7 @@ public class DocumentRegexParser
 
     public OcrDraftPayload Parse(DocumentType documentType, string allText, IReadOnlyList<string> lines)
     {
-        return documentType == DocumentType.IndividualSmartCard
-            ? ParseIndividualSmartCard(allText, lines)
-            : ParseFamilyAttestationSheet(allText, lines);
+        return documentType == DocumentType.IndividualSmartCard ? ParseIndividualSmartCard(allText, lines) : ParseFamilyAttestationSheet(allText, lines);
     }
 
     public OcrDraftPayload ParseIndividualSmartCard(string allText, IReadOnlyList<string> lines)

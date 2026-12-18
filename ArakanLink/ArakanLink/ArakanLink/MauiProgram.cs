@@ -18,11 +18,12 @@ namespace ArakanLink
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                    fonts.AddFont("lucide.ttf", "Icons");
                 })
                 .UseOcr();
 
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             builder.Services.AddSingleton<DocumentRegexParser>();
@@ -34,6 +35,9 @@ namespace ArakanLink
             builder.Services.AddTransient<ScannerCapturePage>();
             builder.Services.AddTransient<OcrReviewViewModel>();
             builder.Services.AddTransient<OcrReviewPage>();
+            builder.Services.AddTransient<SearchDashboardViewModel>();
+            builder.Services.AddTransient<SearchDashboardPage>();
+            builder.Services.AddTransient<DataToolsPage>();
 
             return builder.Build();
         }

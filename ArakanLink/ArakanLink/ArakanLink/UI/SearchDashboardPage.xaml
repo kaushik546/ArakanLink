@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ArakanLink.UI.SearchDashboardPage" 
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui" 
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" 
+             xmlns:vm="clr-namespace:ArakanLink.ViewModels" 
+             xmlns:ui="clr-namespace:ArakanLink.UI" 
+             xmlns:helpers="clr-namespace:ArakanLink.Core.Constants" 
+             x:DataType="vm:SearchDashboardViewModel" 
+             x:Name="ThisPage"
+             Shell.NavBarIsVisible="False" 
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *, Auto" Padding="16,12,16,12" RowSpacing="10">
+
+        <!-- Row 0: Header + Interactive Sync Status Icon -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" VerticalOptions="Center">
+            <Label Text="Records" FontSize="24" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+
+            <!-- Compact Sync Status Button -->
+            <Grid Grid.Column="1" WidthRequest="44" HeightRequest="44">
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="#FFFFFF" StrokeShape="RoundRectangle 22" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ShowSyncStatusCommand}" />
+                    </Border.GestureRecognizers>
+                    <Image HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="20" HeightRequest="20">
+                        <Image.Source>
+                            <FontImageSource FontFamily="Icons" Glyph="{Binding SyncIconGlyph}" Color="{Binding SyncIconColor}" Size="20" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+
+                <!-- Red/Amber Alert Dot when Upload Failed -->
+                <BoxView IsVisible="{Binding HasSyncAlert}" Color="#DC2626" WidthRequest="10" HeightRequest="10" CornerRadius="5" HorizontalOptions="End" VerticalOptions="Start" Margin="0,4,4,0" />
+            </Grid>
+        </Grid>
+
+        <!-- Row 1: Search Box (Left Search Icon, Clear X, Right Filter Toggle) -->
+        <Border Grid.Row="1" BackgroundColor="#FFFFFF" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12,0" HeightRequest="48">
+            <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="8" VerticalOptions="Center">
+
+                <!-- Left Search Icon -->
+                <Image Grid.Column="0" WidthRequest="18" HeightRequest="18" VerticalOptions="Center">
+                    <Image.Source>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.Search}" Color="#64748B" Size="18" />
+                    </Image.Source>
+                </Image>
+
+                <!-- Search Input -->
+                <Entry Grid.Column="1" Text="{Binding SearchQuery, Mode=TwoWay}" Placeholder="Search FCN, ProGres, MoHA, or name..." PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="15" ClearButtonVisibility="Never" ReturnType="Search" VerticalOptions="Center" />
+
+                <!-- Clear (X) Button -->
+                <ImageButton Grid.Column="2" IsVisible="{Binding HasSearchQuery}" Command="{Binding ClearSearchCommand}" WidthRequest="32" HeightRequest="32" Padding="6" BackgroundColor="Transparent" VerticalOptions="Center">
+                    <ImageButton.Source>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.X}" Color="#64748B" Size="16" />
+                    </ImageButton.Source>
+                </ImageButton>
+
+                <!-- Right Filter Icon + Active Dot -->
+                <Grid Grid.Column="3" WidthRequest="36" HeightRequest="36" VerticalOptions="Center">
+                    <ImageButton Command="{Binding ToggleFilterBarCommand}" WidthRequest="36" HeightRequest="36" Padding="8" BackgroundColor="Transparent">
+                        <ImageButton.Source>
+                            <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.SlidersHorizontal}" Color="{Binding FilterIconColor}" Size="18" />
+                        </ImageButton.Source>
+                    </ImageButton>
+
+                    <!-- Active Scope Indicator Dot -->
+                    <BoxView IsVisible="{Binding IsCustomScopeActive}" Color="#0F766E" WidthRequest="8" HeightRequest="8" CornerRadius="4" HorizontalOptions="End" VerticalOptions="Start" Margin="0,5,5,0" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Collapsible Horizontal Scope Filter Chips + 3-Char Hint -->
+        <VerticalStackLayout Grid.Row="2" Spacing="6">
+            <ScrollView IsVisible="{Binding IsFilterBarVisible}" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding ScopeOptions}" Spacing="8" Padding="0,2">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SearchScopeOption">
+                            <Border Padding="14,7" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="{Binding BorderColor}" BackgroundColor="{Binding BackgroundColor}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={x:Reference ThisPage}, Path=ViewModel.SelectScopeCommand, x:DataType=ui:SearchDashboardPage}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{Binding Label}" FontSize="13" FontAttributes="Bold" TextColor="{Binding TextColor}" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!-- 1-2 Character Minimum Hint -->
+            <Label IsVisible="{Binding ShowMinCharHint}" Text="Enter at least 3 characters to search" FontSize="12" TextColor="#64748B" Margin="4,0,0,0" />
+        </VerticalStackLayout>
+
+        <!-- Row 3: Results List / Empty No-Match State / Loading -->
+        <Grid Grid.Row="3">
+            <!-- Record Results -->
+            <CollectionView IsVisible="{Binding ShowResultsList}" ItemsSource="{Binding Records}" SelectionMode="None">
+                <CollectionView.Header>
+                    <Label Text="{Binding ListSectionHeader}" FontSize="12" FontAttributes="Bold" TextColor="#64748B" Margin="2,0,0,8" />
+                </CollectionView.Header>
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RecordSearchItem">
+                        <Border BackgroundColor="#FFFFFF" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={x:Reference ThisPage}, Path=ViewModel.OpenRecordCommand, x:DataType=ui:SearchDashboardPage}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="4, *, Auto">
+                                <!-- 4dp Left Accent Stripe (Blue = Individual, Teal = Family) -->
+                                <BoxView Grid.Column="0" Color="{Binding AccentColor}" WidthRequest="4" VerticalOptions="Fill" />
+
+                                <!-- Card Content -->
+                                <VerticalStackLayout Grid.Column="1" Padding="12,10" Spacing="3">
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                        <Label Grid.Column="0" Text="{Binding DisplayName}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" LineBreakMode="TailTruncation" />
+
+                                        <Border Grid.Column="1" BackgroundColor="{Binding BadgeBackground}" StrokeThickness="0" StrokeShape="RoundRectangle 6" Padding="7,2" VerticalOptions="Center">
+                                            <Label Text="{Binding TypeBadge}" FontSize="11" FontAttributes="Bold" TextColor="{Binding BadgeTextColor}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Monospace Primary ID -->
+                                    <Label Text="{Binding PrimaryId}" FontFamily="JetBrainsMono" FontSize="13" TextColor="#334155" />
+
+                                    <!-- Subtitle (Role · FCN for Individual / Camp · Members for Family) -->
+                                    <Label Text="{Binding Subtitle}" FontSize="12" TextColor="#64748B" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+
+                                <!-- Right Chevron -->
+                                <Image Grid.Column="2" WidthRequest="18" HeightRequest="18" Margin="0,0,12,0" VerticalOptions="Center">
+                                    <Image.Source>
+                                        <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.ChevronRight}" Color="#94A3B8" Size="18" />
+                                    </Image.Source>
+                                </Image>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Full-List No Match State (3+ chars, 0 results) -->
+            <VerticalStackLayout IsVisible="{Binding ShowNoMatchState}" VerticalOptions="Center" HorizontalOptions="Center" Spacing="10" Padding="24">
+                <Image WidthRequest="40" HeightRequest="40" HorizontalOptions="Center">
+                    <Image.Source>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.Search}" Color="#94A3B8" Size="36" />
+                    </Image.Source>
+                </Image>
+                <Label Text="No matching records found" FontSize="16" FontAttributes="Bold" TextColor="#334155" HorizontalTextAlignment="Center" />
+                <Label Text="Try a different FCN, ProGres ID, MoHA number, or change your search filter." FontSize="13" TextColor="#64748B" HorizontalTextAlignment="Center" />
+                <Button Text="Clear search" Command="{Binding ClearSearchCommand}" BackgroundColor="#E2E8F0" TextColor="#0F172A" FontAttributes="Bold" CornerRadius="10" HeightRequest="44" Padding="20,0" HorizontalOptions="Center" Margin="0,6,0,0" />
+            </VerticalStackLayout>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" Color="#0F766E" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Row 4: Primary Bottom CTA (+ Add record) -->
+        <Button Grid.Row="4" Text="+ Add record" Command="{Binding AddRecordCommand}" BackgroundColor="#0F766E" TextColor="#FFFFFF" FontSize="15" FontAttributes="Bold" CornerRadius="12" HeightRequest="48" />
+    </Grid>
+
+</ContentPage>

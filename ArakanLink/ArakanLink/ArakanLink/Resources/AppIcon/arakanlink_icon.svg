@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ArakanLink App Icon">
+  <rect width="512" height="512" fill="#0F766E" />
+  <g transform="translate(97.28, 97.28) scale(0.6200)">
+    <path d="M 232 144 L 116 144 A 30 30 0 0 0 86 174 L 86 204 A 30 30 0 0 0 116 234 L 188 234" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="butt" stroke-linejoin="round" />
+    <path d="M 298 144 L 396 144 A 30 30 0 0 1 426 174 L 426 204 A 30 30 0 0 1 396 234 L 294 234" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="butt" stroke-linejoin="round" />
+    <path d="M 214 368 L 116 368 A 30 30 0 0 1 86 338 L 86 308 A 30 30 0 0 1 116 278 L 218 278" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="butt" stroke-linejoin="round" />
+    <path d="M 280 368 L 396 368 A 30 30 0 0 0 426 338 L 426 308 A 30 30 0 0 0 396 278 L 324 278" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="butt" stroke-linejoin="round" />
+    <path d="M 198 278 L 276 122 C 294 86, 346 90, 346 130 L 346 144" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="butt" stroke-linejoin="round" />
+    <path d="M 314 234 L 236 390 C 218 426, 166 422, 166 382 L 166 368" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="butt" stroke-linejoin="round" />
+    <path d="M 222 324 L 290 188" fill="none" stroke="#2DD4BF" stroke-width="24" stroke-linecap="round" />
+  </g>
+</svg>
