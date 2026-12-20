@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ArakanLink.UI.CardReviewPage" 
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui" 
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" 
+             xmlns:vm="clr-namespace:ArakanLink.ViewModels" 
+             xmlns:helpers="clr-namespace:ArakanLink.Core.Constants" 
+             x:DataType="vm:CardReviewViewModel" 
+             Shell.NavBarIsVisible="False" 
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, *, Auto" Padding="16,12,16,12" RowSpacing="12">
+
+        <!-- Row 0: Clean Header (Back + Review Title, Empty Right Toolbar) -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *" ColumnSpacing="10" VerticalOptions="Center">
+            <ImageButton Grid.Column="0" Command="{Binding DiscardCommand}" WidthRequest="40" HeightRequest="40" Padding="8" BackgroundColor="Transparent" VerticalOptions="Center">
+                <ImageButton.Source>
+                    <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.ArrowLeft}" Color="#0F172A" Size="22" />
+                </ImageButton.Source>
+            </ImageButton>
+
+            <Label Grid.Column="1" Text="Review" FontSize="24" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Row 1: Scrollable Form Fields -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="12" Padding="0,0,0,8">
+
+                <!-- Identity & Core Numbers -->
+                <Border BackgroundColor="#FFFFFF" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="IDENTITY &amp; NUMBERS" FontSize="11" FontAttributes="Bold" TextColor="#64748B" />
+
+                        <!-- Full Name * -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Full Name *" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                            <Border BackgroundColor="{Binding FullNameBackground}" Stroke="{Binding FullNameBorderColor}" StrokeThickness="1.2" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                <Entry Text="{Binding FullName, Mode=TwoWay}" Placeholder="Enter full name" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="15" />
+                            </Border>
+                            <Label IsVisible="{Binding HasFullNameError}" Text="{Binding FullNameError}" FontSize="12" TextColor="#DC2626" />
+                            <Label IsVisible="{Binding ShowFullNameWarning}" Text="Low-confidence OCR value — please double check" FontSize="12" TextColor="#B45309" />
+                        </VerticalStackLayout>
+
+                        <!-- FCN No * -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="FCN No *" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                            <Border BackgroundColor="{Binding FcnBackground}" Stroke="{Binding FcnBorderColor}" StrokeThickness="1.2" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                <Entry Text="{Binding FcnNo, Mode=TwoWay}" FontFamily="JetBrainsMono" Placeholder="e.g. 211189" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="14" />
+                            </Border>
+                            <Label IsVisible="{Binding HasFcnError}" Text="{Binding FcnError}" FontSize="12" TextColor="#DC2626" />
+                            <Label IsVisible="{Binding ShowFcnWarning}" Text="Low-confidence OCR value — please double check" FontSize="12" TextColor="#B45309" />
+                        </VerticalStackLayout>
+
+                        <!-- Individual proGres No * -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Individual proGres No *" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                            <Border BackgroundColor="{Binding IndividualProGresBackground}" Stroke="{Binding IndividualProGresBorderColor}" StrokeThickness="1.2" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                <Entry Text="{Binding IndividualProGresNo, Mode=TwoWay}" FontFamily="JetBrainsMono" Placeholder="e.g. P57-17012345" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="14" />
+                            </Border>
+                            <Label IsVisible="{Binding HasIndividualProGresError}" Text="{Binding IndividualProGresError}" FontSize="12" TextColor="#DC2626" />
+                            <Label IsVisible="{Binding ShowIndividualProGresWarning}" Text="Low-confidence OCR value — check prefix &amp; digits" FontSize="12" TextColor="#B45309" />
+                        </VerticalStackLayout>
+
+                        <!-- 17-Digit MoHA No * -->
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Grid.Column="0" Text="17-Digit MoHA No *" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                                <Label Grid.Column="1" Text="{Binding MoHaDigitCountText}" FontFamily="JetBrainsMono" FontSize="11" FontAttributes="Bold" TextColor="{Binding MoHaCountColor}" />
+                            </Grid>
+                            <Border BackgroundColor="{Binding MoHaBackground}" Stroke="{Binding MoHaBorderColor}" StrokeThickness="1.2" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                <Entry Text="{Binding MoHaNo, Mode=TwoWay}" FontFamily="JetBrainsMono" Keyboard="Numeric" MaxLength="17" Placeholder="17-digit MoHA ID" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="14" />
+                            </Border>
+                            <Label IsVisible="{Binding HasMoHaError}" Text="{Binding MoHaError}" FontSize="12" TextColor="#DC2626" />
+                            <Label IsVisible="{Binding ShowMoHaWarning}" Text="Low-confidence OCR value — check 0 vs O digits" FontSize="12" TextColor="#B45309" />
+                        </VerticalStackLayout>
+
+                        <!-- Family proGres No -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Family proGres No" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                            <Border BackgroundColor="#FFFFFF" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                <Entry Text="{Binding FamilyProGresNo, Mode=TwoWay}" FontFamily="JetBrainsMono" Placeholder="e.g. P57-17C09722" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="14" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Personal & Lineage Details -->
+                <Border BackgroundColor="#FFFFFF" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="PERSONAL DETAILS" FontSize="11" FontAttributes="Bold" TextColor="#64748B" />
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <!-- Date of Birth * -->
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="Date of Birth *" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                                <Border BackgroundColor="{Binding DobBackground}" Stroke="{Binding DobBorderColor}" StrokeThickness="1.2" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                    <Entry Text="{Binding DateOfBirthText, Mode=TwoWay}" FontFamily="JetBrainsMono" Placeholder="YYYY-MM-DD" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="14" />
+                                </Border>
+                                <Label IsVisible="{Binding HasDobError}" Text="{Binding DobError}" FontSize="12" TextColor="#DC2626" />
+                            </VerticalStackLayout>
+
+                            <!-- Sex * -->
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Sex *" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                                <Border BackgroundColor="{Binding SexBackground}" Stroke="{Binding SexBorderColor}" StrokeThickness="1.2" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                    <Entry Text="{Binding Sex, Mode=TwoWay}" Placeholder="Male / Female" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="14" />
+                                </Border>
+                                <Label IsVisible="{Binding HasSexError}" Text="{Binding SexError}" FontSize="12" TextColor="#DC2626" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <!-- Father's Name -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Father's Name" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                            <Border BackgroundColor="#FFFFFF" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                <Entry Text="{Binding FathersName, Mode=TwoWay}" Placeholder="Enter father's name" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="15" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Mother's Name -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Mother's Name" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                            <Border BackgroundColor="{Binding MothersNameBackground}" Stroke="{Binding MothersNameBorderColor}" StrokeThickness="1.2" StrokeShape="RoundRectangle 10" Padding="10,2">
+                                <Entry Text="{Binding MothersName, Mode=TwoWay}" Placeholder="Enter mother's name" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="15" />
+                            </Border>
+                            <Label IsVisible="{Binding ShowMothersNameWarning}" Text="Low-confidence OCR value — please double check" FontSize="12" TextColor="#B45309" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Row 2: Optional Verify Toggle + Bottom Action Bar -->
+        <VerticalStackLayout Grid.Row="2" Spacing="10">
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <CheckBox IsChecked="{Binding IsMarkedVerified, Mode=TwoWay}" Color="#0F766E" VerticalOptions="Center" />
+                <Label Text="Mark record as verified" FontSize="13" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleVerifiedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+
+            <Grid ColumnDefinitions="*, 1.35*" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="Retake / Discard" Command="{Binding DiscardCommand}" IsEnabled="{Binding IsNotBusy}" HeightRequest="50" CornerRadius="12" FontSize="14" FontAttributes="Bold" BackgroundColor="#FFFFFF" BorderColor="#CBD5E1" BorderWidth="1" TextColor="#0F172A" />
+
+                <Button Grid.Column="1" Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" HeightRequest="50" CornerRadius="12" FontSize="15" FontAttributes="Bold" BackgroundColor="{Binding SaveButtonBackground}" TextColor="#FFFFFF" />
+            </Grid>
+        </VerticalStackLayout>
+
+    </Grid>
+
+</ContentPage>

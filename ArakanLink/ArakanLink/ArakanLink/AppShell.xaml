@@ -20,7 +20,7 @@
         </ShellContent>
 
         <!-- Tab 2: Document Capture -->
-        <ShellContent Title="Capture" Route="scan" ContentTemplate="{DataTemplate ui:ScannerCapturePage}">
+        <ShellContent Title="Capture" Route="capture" ContentTemplate="{DataTemplate ui:CardCapturePage}">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.ScanLine}" Size="22" />
             </ShellContent.Icon>

@@ -24,6 +24,7 @@ public enum SearchScopeType
 
 public class SearchDashboardViewModel : BaseViewModel
 {
+    private readonly INavigationService _navigationService;
     private readonly IRecordRepository? _recordRepository;
     private CancellationTokenSource? _searchCts;
 
@@ -45,8 +46,9 @@ public class SearchDashboardViewModel : BaseViewModel
     public ICommand OpenRecordCommand { get; }
     public ICommand AddRecordCommand { get; }
 
-    public SearchDashboardViewModel(IRecordRepository? recordRepository = null)
+    public SearchDashboardViewModel(INavigationService navigationService, IRecordRepository? recordRepository = null)
     {
+        _navigationService = navigationService;
         _recordRepository = recordRepository;
 
         ScopeOptions.Add(new SearchScopeOption(SearchScopeType.All, "All", true));
@@ -282,25 +284,15 @@ public class SearchDashboardViewModel : BaseViewModel
         switch (SyncState)
         {
             case SyncUiState.Offline:
-                await page.DisplayAlert(
-                    "Offline Mode",
-                    "No internet connection. Records are saved locally on this device.",
-                    "OK");
+                await page.DisplayAlertAsync("Offline Mode", "No internet connection. Records are saved locally on this device.", "OK");
                 break;
 
             case SyncUiState.Uploading:
-                await page.DisplayAlert(
-                    "Uploading",
-                    "Syncing local records to the server...",
-                    "OK");
+                await page.DisplayAlertAsync("Uploading", "Syncing local records to the server...", "OK");
                 break;
 
             case SyncUiState.Failed:
-                bool retry = await page.DisplayAlert(
-                    "Upload Failed",
-                    "Automatic upload failed. Would you like to retry now?",
-                    "Upload Now",
-                    "Cancel");
+                bool retry = await page.DisplayAlertAsync("Upload Failed", "Automatic upload failed. Would you like to retry now?", "Upload Now", "Cancel");
                 if (retry)
                 {
                     SyncState = SyncUiState.Uploading;
@@ -309,26 +301,26 @@ public class SearchDashboardViewModel : BaseViewModel
                 break;
 
             case SyncUiState.Synced:
-                await page.DisplayAlert(
-                    "Synced",
-                    "All local records are up to date.",
-                    "OK");
+                await page.DisplayAlertAsync("Synced", "All local records are up to date.", "OK");
                 break;
         }
     }
 
-    private static async Task OnOpenRecordAsync(RecordSearchItem? item)
+    private async Task OnOpenRecordAsync(RecordSearchItem? item)
     {
         if (item is null)
         {
             return;
         }
 
-        var route = item.IsFamily
-            ? $"family/detail?id={item.Id}"
-            : $"individual/detail?id={item.Id}";
-
-        await Shell.Current.GoToAsync(route);
+        if (item.IsFamily)
+        {
+            await _navigationService.GoToFamilyDetailAsync(item.Id);
+        }
+        else
+        {
+            await _navigationService.GoToIndividualDetailAsync(item.Id);
+        }
     }
 }
 

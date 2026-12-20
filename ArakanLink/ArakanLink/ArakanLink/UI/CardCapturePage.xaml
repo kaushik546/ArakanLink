@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ArakanLink.UI.CardCapturePage" 
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui" 
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" 
+             xmlns:vm="clr-namespace:ArakanLink.ViewModels" 
+             xmlns:helpers="clr-namespace:ArakanLink.Core.Constants" 
+             x:DataType="vm:CardCaptureViewModel" 
+             Shell.NavBarIsVisible="False" 
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, Auto, *, Auto" Padding="16,12,16,12" RowSpacing="12">
+
+        <!-- Row 0: Clean Header -->
+        <Label Grid.Row="0" Text="Capture" FontSize="24" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+
+        <!-- Row 1: Document Type Toggle -->
+        <Border Grid.Row="1" BackgroundColor="#FFFFFF" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="4">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="4">
+                <Button Grid.Column="0" Text="Individual Card" Command="{Binding SelectIndividualCardCommand}" IsEnabled="{Binding IsNotBusy}" HeightRequest="44" CornerRadius="9" FontSize="13" FontAttributes="Bold" BackgroundColor="{Binding IndividualTabBackground}" TextColor="{Binding IndividualTabTextColor}" />
+
+                <Button Grid.Column="1" Text="Family Attestation" Command="{Binding SelectFamilySheetCommand}" IsEnabled="{Binding IsNotBusy}" HeightRequest="44" CornerRadius="9" FontSize="13" FontAttributes="Bold" BackgroundColor="{Binding FamilyTabBackground}" TextColor="{Binding FamilyTabTextColor}" />
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Capture Frame / Photo Preview + Sweep Animation -->
+        <Border Grid.Row="2" BackgroundColor="#FFFFFF" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12">
+            <Grid RowDefinitions="*, Auto" RowSpacing="10">
+
+                <!-- Viewport Container -->
+                <Border x:Name="PreviewContainer" Grid.Row="0" BackgroundColor="#F1F5F9" Stroke="#CBD5E1" StrokeThickness="1" StrokeDashArray="6,4" StrokeShape="RoundRectangle 10" Padding="0">
+                    <Grid>
+                        <!-- Empty Framing Guide -->
+                        <VerticalStackLayout IsVisible="{Binding HasNoPreview}" VerticalOptions="Center" HorizontalOptions="Center" Spacing="10" Padding="24">
+                            <Border BackgroundColor="#CCFBF1" StrokeThickness="0" StrokeShape="RoundRectangle 28" WidthRequest="56" HeightRequest="56" HorizontalOptions="Center">
+                                <Image WidthRequest="26" HeightRequest="26" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Image.Source>
+                                        <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.ScanLine}" Color="#0F766E" Size="26" />
+                                    </Image.Source>
+                                </Image>
+                            </Border>
+                            <Label Text="{Binding ModeTitle}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" HorizontalTextAlignment="Center" />
+                            <Label Text="Fit the full document inside the frame with even lighting, or choose a clear image from your gallery." FontSize="13" TextColor="#64748B" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+
+                        <!-- Captured / Selected Photo Preview -->
+                        <Image IsVisible="{Binding HasPreview}" Source="{Binding PreviewImageSource}" Aspect="AspectFit" Margin="6" />
+
+                        <!-- OCR Processing / Cleanup Sweep Overlay -->
+                        <Grid x:Name="ScanOverlay" IsVisible="{Binding IsBusy}" BackgroundColor="#660F172A">
+                            <BoxView x:Name="ScanSweepLine" Color="#14B8A6" HeightRequest="3" VerticalOptions="Start" HorizontalOptions="Fill" />
+
+                            <Border BackgroundColor="#F2FFFFFF" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="18,14" HorizontalOptions="Center" VerticalOptions="Center">
+                                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                                    <ActivityIndicator IsRunning="{Binding IsBusy}" Color="#0F766E" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                                    <Label Text="{Binding StatusMessage}" FontSize="14" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Compact Status Line -->
+                <Label Grid.Row="1" Text="{Binding StatusMessage}" FontSize="12" TextColor="#64748B" HorizontalTextAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Row 3: Thumb-Zone Action Bar -->
+        <VerticalStackLayout Grid.Row="3" Spacing="10">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="Capture Photo" Command="{Binding CapturePhotoCommand}" IsEnabled="{Binding IsNotBusy}" HeightRequest="50" CornerRadius="12" FontSize="14" FontAttributes="Bold" BackgroundColor="#0F766E" TextColor="#FFFFFF">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.Camera}" Color="#FFFFFF" Size="18" />
+                    </Button.ImageSource>
+                </Button>
+
+                <Button Grid.Column="1" Text="Choose from gallery" Command="{Binding PickFromGalleryCommand}" IsEnabled="{Binding IsNotBusy}" HeightRequest="50" CornerRadius="12" FontSize="14" FontAttributes="Bold" BackgroundColor="#FFFFFF" BorderColor="#CBD5E1" BorderWidth="1" TextColor="#0F172A">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static helpers:LucideIcons.Image}" Color="#0F172A" Size="18" />
+                    </Button.ImageSource>
+                </Button>
+            </Grid>
+
+            <Button Text="Enter manually" Command="{Binding EnterManuallyCommand}" IsEnabled="{Binding IsNotBusy}" HeightRequest="44" CornerRadius="10" FontSize="13" FontAttributes="Bold" BackgroundColor="Transparent" TextColor="#0F766E" />
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>

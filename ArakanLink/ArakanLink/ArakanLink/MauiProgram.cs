@@ -1,4 +1,5 @@
-﻿using ArakanLink.Infrastructure.Ocr;
+﻿using ArakanLink.Core.Interfaces;
+using ArakanLink.Infrastructure.Ocr;
 using ArakanLink.Infrastructure.Services;
 using ArakanLink.UI;
 using ArakanLink.ViewModels;
@@ -25,18 +26,20 @@ namespace ArakanLink
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
-
+            // Create a fresh instance every time open
             builder.Services.AddSingleton<DocumentRegexParser>();
             builder.Services.AddSingleton<SmartCardOcrMapper>();
             builder.Services.AddSingleton<MauiOcrService>();
             builder.Services.AddSingleton<ImagePickerService>();
+            builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
 
-            builder.Services.AddTransient<ScannerViewModel>();
-            builder.Services.AddTransient<ScannerCapturePage>();
-            builder.Services.AddTransient<OcrReviewViewModel>();
-            builder.Services.AddTransient<OcrReviewPage>();
-            builder.Services.AddTransient<SearchDashboardViewModel>();
+            // Instance is reused across the app lifetime
+            builder.Services.AddTransient<CardCapturePage>();
+            builder.Services.AddTransient<CardCaptureViewModel>();
+            builder.Services.AddTransient<CardReviewPage>();
+            builder.Services.AddTransient<CardReviewViewModel>();
             builder.Services.AddTransient<SearchDashboardPage>();
+            builder.Services.AddTransient<SearchDashboardViewModel>();
             builder.Services.AddTransient<DataToolsPage>();
 
             return builder.Build();

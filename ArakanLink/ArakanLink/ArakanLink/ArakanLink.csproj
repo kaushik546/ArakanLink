@@ -76,13 +76,22 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="UI\CardCapturePage.xaml.cs">
+	    <DependentUpon>CardCapturePage.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="UI\CardReviewPage.xaml.cs">
+	    <DependentUpon>CardReviewPage.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
 	  <MauiXaml Update="UI\DataToolsPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="UI\OcrReviewPage.xaml">
+	  <MauiXaml Update="UI\CardReviewPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="UI\ScannerCapturePage.xaml">
+	  <MauiXaml Update="UI\CardCapturePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="UI\SearchDashboardPage.xaml">

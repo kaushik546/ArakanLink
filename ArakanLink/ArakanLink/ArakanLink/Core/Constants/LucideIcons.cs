@@ -16,5 +16,8 @@
         public const string CloudUpload = "\ue08d";
         public const string CloudAlert = "\ue637";
         public const string CloudCheck = "\ue669";
+        public const string Camera = "\ue068";
+        public const string Image = "\ue0f6";
+        public const string ArrowLeft = "\ue048";
     }
 }

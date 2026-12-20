@@ -2,9 +2,9 @@ using ArakanLink.ViewModels;
 
 namespace ArakanLink.UI;
 
-public partial class OcrReviewPage : ContentPage
+public partial class CardReviewPage : ContentPage
 {
-    public OcrReviewPage(OcrReviewViewModel viewModel)
+    public CardReviewPage(CardReviewViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = viewModel;

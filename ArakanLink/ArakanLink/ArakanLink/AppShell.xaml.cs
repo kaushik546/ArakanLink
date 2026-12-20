@@ -1,4 +1,5 @@
-﻿using ArakanLink.UI;
+﻿using ArakanLink.Core.Constants;
+using ArakanLink.UI;
 
 namespace ArakanLink
 {
@@ -8,7 +9,9 @@ namespace ArakanLink
         {
             InitializeComponent();
 
-            Routing.RegisterRoute("review", typeof(OcrReviewPage));
+            Routing.RegisterRoute(AppRoutes.CardReview, typeof(CardReviewPage));
+            // Routing.RegisterRoute(AppRoutes.IndividualDetail, typeof(IndividualDetailPage));
+            // Routing.RegisterRoute(AppRoutes.FamilyDetail, typeof(FamilyDetailPage));
         }
     }
 }
