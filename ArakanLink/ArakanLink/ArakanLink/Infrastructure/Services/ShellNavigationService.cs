@@ -7,53 +7,53 @@ namespace ArakanLink.Infrastructure.Services;
 
 public class ShellNavigationService : INavigationService
 {
-    public async Task GoToRecordsTabAsync()
+    public Task<NavigationResult> GoToRecordsTabAsync()
     {
-        await ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.RecordsTab));
+        return ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.RecordsTab));
     }
 
-    public async Task GoToCaptureTabAsync()
+    public Task<NavigationResult> GoToCaptureTabAsync()
     {
-        await ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.CaptureTab));
+        return ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.CaptureTab));
     }
 
-    public async Task GoToDataCenterTabAsync()
+    public Task<NavigationResult> GoToDataCenterTabAsync()
     {
-        await ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.DataCenterTab));
+        return ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.DataCenterTab));
     }
 
-    public async Task GoToCardReviewAsync(OcrDraftPayload draft)
+    public Task<NavigationResult> GoToCardReviewAsync(OcrDraftPayload draft)
     {
         var parameters = new Dictionary<string, object>
         {
             [AppRoutes.DraftPayloadParam] = draft
         };
 
-        await ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.CardReview, parameters));
+        return ExecuteNavigationAsync(shell => shell.GoToAsync(AppRoutes.CardReview, parameters));
     }
 
-    public async Task GoToIndividualDetailAsync(Guid recordId)
+    public Task<NavigationResult> GoToIndividualDetailAsync(Guid recordId)
     {
-        await GoToDetailSmartAsync(AppRoutes.IndividualDetail, recordId);
+        return GoToDetailSmartAsync(AppRoutes.IndividualDetail, recordId);
     }
 
-    public async Task GoToFamilyDetailAsync(Guid familyId)
+    public Task<NavigationResult> GoToFamilyDetailAsync(Guid familyId)
     {
-        await GoToDetailSmartAsync(AppRoutes.FamilyDetail, familyId);
+        return GoToDetailSmartAsync(AppRoutes.FamilyDetail, familyId);
     }
 
-    public async Task GoBackAsync()
+    public Task<NavigationResult> GoBackAsync()
     {
-        await ExecuteNavigationAsync(shell => shell.GoToAsync(".."));
+        return ExecuteNavigationAsync(shell => shell.GoToAsync(".."));
     }
 
-    private static async Task GoToDetailSmartAsync(string targetRoute, Guid targetId)
+    private static Task<NavigationResult> GoToDetailSmartAsync(string targetRoute, Guid targetId)
     {
         var shell = Shell.Current;
 
         if (shell is null)
         {
-            return;
+            return Task.FromResult(NavigationResult.Failure("Navigation shell is not available."));
         }
 
         var stack = shell.Navigation.NavigationStack;
@@ -63,14 +63,13 @@ public class ShellNavigationService : INavigationService
         // 1. Already viewing this exact record
         if (currentDetail is not null && currentDetail.RouteKey == targetRoute && currentDetail.RecordId == targetId)
         {
-            return;
+            return Task.FromResult(NavigationResult.Success());
         }
 
         // 2. Target is immediately behind the current page -> pop back to it
         if (previousDetail is not null && previousDetail.RouteKey == targetRoute && previousDetail.RecordId == targetId)
         {
-            await ExecuteNavigationAsync(s => s.GoToAsync(".."));
-            return;
+            return ExecuteNavigationAsync(s => s.GoToAsync(".."));
         }
 
         // 3. Same detail type, or already 2 detail pages deep -> replace top page in-place
@@ -79,31 +78,31 @@ public class ShellNavigationService : INavigationService
 
         if (isSameDetailType || isAtMaxDetailDepth)
         {
-            await ExecuteNavigationAsync(s => s.GoToAsync($"../{targetRoute}?{AppRoutes.RecordIdParam}={targetId}"));
-            return;
+            return ExecuteNavigationAsync(s => s.GoToAsync($"../{targetRoute}?{AppRoutes.RecordIdParam}={targetId}"));
         }
 
         // 4. First detail push from a tab, or first cross-link (Family <-> Individual)
-        await ExecuteNavigationAsync(s => s.GoToAsync($"{targetRoute}?{AppRoutes.RecordIdParam}={targetId}"));
+        return ExecuteNavigationAsync(s => s.GoToAsync($"{targetRoute}?{AppRoutes.RecordIdParam}={targetId}"));
     }
 
-    private static async Task ExecuteNavigationAsync(Func<Shell, Task> navigateAction)
+    private static async Task<NavigationResult> ExecuteNavigationAsync(Func<Shell, Task> navigateAction)
     {
         var shell = Shell.Current;
 
         if (shell is null)
         {
-            return;
+            return NavigationResult.Failure("Navigation shell is not available.");
         }
 
         try
         {
             await navigateAction(shell);
+            return NavigationResult.Success();
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Navigation] Failed: {ex.GetType().Name} - {ex.Message}");
-            throw;
+            return NavigationResult.Failure(ex.Message);
         }
     }
 }

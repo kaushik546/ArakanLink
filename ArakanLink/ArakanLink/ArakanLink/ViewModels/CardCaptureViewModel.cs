@@ -305,14 +305,17 @@ public class CardCaptureViewModel : BaseViewModel
 
     private async Task NavigateToReviewAsync(OcrDraftPayload draft)
     {
-        try
-        {
-            await _navigationService.GoToCardReviewAsync(draft);
-        }
-        catch (Exception ex)
+        NavigationResult result = await _navigationService.GoToCardReviewAsync(draft);
+
+        if (!result.Succeeded)
         {
             StatusMessage = "Could not open review screen.";
-            await ShowNavigationErrorAsync(ex.Message);
+            var page = Shell.Current?.CurrentPage;
+
+            if (page is not null)
+            {
+                await page.DisplayAlertAsync("Navigation Error", result.ErrorMessage ?? "Unable to open review screen.", "OK");
+            }
         }
     }
 

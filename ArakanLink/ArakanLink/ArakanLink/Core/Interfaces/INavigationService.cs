@@ -4,11 +4,11 @@ namespace ArakanLink.Core.Interfaces;
 
 public interface INavigationService
 {
-    Task GoToRecordsTabAsync();
-    Task GoToCaptureTabAsync();
-    Task GoToDataCenterTabAsync();
-    Task GoToCardReviewAsync(OcrDraftPayload draft);
-    Task GoToIndividualDetailAsync(Guid recordId);
-    Task GoToFamilyDetailAsync(Guid familyId);
-    Task GoBackAsync();
+    Task<NavigationResult> GoToRecordsTabAsync();
+    Task<NavigationResult> GoToCaptureTabAsync();
+    Task<NavigationResult> GoToDataCenterTabAsync();
+    Task<NavigationResult> GoToCardReviewAsync(OcrDraftPayload draft);
+    Task<NavigationResult> GoToIndividualDetailAsync(Guid recordId);
+    Task<NavigationResult> GoToFamilyDetailAsync(Guid familyId);
+    Task<NavigationResult> GoBackAsync();
 }

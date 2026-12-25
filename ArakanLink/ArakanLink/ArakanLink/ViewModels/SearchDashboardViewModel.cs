@@ -1,5 +1,6 @@
 ﻿using ArakanLink.Core.Constants;
 using ArakanLink.Core.Interfaces;
+using ArakanLink.Core.Models;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 
@@ -81,8 +82,7 @@ public class SearchDashboardViewModel : BaseViewModel
 
     public bool HasSearchQuery => !string.IsNullOrWhiteSpace(SearchQuery);
 
-    public bool ShowMinCharHint =>
-        !string.IsNullOrWhiteSpace(SearchQuery) && SearchQuery.Trim().Length < 3;
+    public bool ShowMinCharHint => !string.IsNullOrWhiteSpace(SearchQuery) && SearchQuery.Trim().Length < 3;
 
     public bool IsFilterBarVisible
     {
@@ -98,10 +98,7 @@ public class SearchDashboardViewModel : BaseViewModel
 
     public bool IsCustomScopeActive => _selectedScope != SearchScopeType.All;
 
-    public Color FilterIconColor =>
-        IsFilterBarVisible || IsCustomScopeActive
-            ? Color.FromArgb("#0F766E")
-            : Color.FromArgb("#64748B");
+    public Color FilterIconColor => IsFilterBarVisible || IsCustomScopeActive ? Color.FromArgb("#0F766E") : Color.FromArgb("#64748B");
 
     public bool IsBusy
     {
@@ -313,13 +310,16 @@ public class SearchDashboardViewModel : BaseViewModel
             return;
         }
 
-        if (item.IsFamily)
+        NavigationResult result = item.IsFamily ? await _navigationService.GoToFamilyDetailAsync(item.Id) : await _navigationService.GoToIndividualDetailAsync(item.Id);
+
+        if (!result.Succeeded)
         {
-            await _navigationService.GoToFamilyDetailAsync(item.Id);
-        }
-        else
-        {
-            await _navigationService.GoToIndividualDetailAsync(item.Id);
+            var page = Shell.Current?.CurrentPage;
+
+            if (page is not null)
+            {
+                await page.DisplayAlertAsync("Navigation Error", result.ErrorMessage ?? "Unable to open record.", "OK");
+            }
         }
     }
 }
